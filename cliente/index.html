@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo de Clientes - Licorería</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #5a2e00;
+        font-size: 30px;
+        margin-bottom: 25px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 10px #00000030;
+    }
+
+    form {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    form input, form button {
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+    }
+
+    form button {
+        grid-column: span 2;
+        background: #8b0000;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        border: none;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    table th, table td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+    }
+
+    table th {
+        background: #5a2e00;
+        color: white;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: none;
+        color: white;
+        font-size: 14px;
+    }
+
+    .edit {
+        background: #0066cc;
+    }
+
+    .delete {
+        background: #cc0000;
+    }
+</style>
+</head>
+<body>
+
+<h1>Registro de Clientes - Licorería</h1>
+
+<div class="container">
+
+    <!-- Formulario -->
+    <form id="formCliente">
+        <input type="hidden" id="idCliente">
+
+        <input type="text" id="nombre" placeholder="Nombre completo" required>
+        <input type="text" id="documento" placeholder="Documento de identidad" required pattern="[0-9]+">
+        <input type="text" id="telefono" placeholder="Teléfono" required pattern="[0-9]+">
+        <input type="text" id="direccion" placeholder="Dirección" required>
+
+        <button type="submit">Guardar Cliente</button>
+    </form>
+
+    <!-- Tabla -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Documento</th>
+                <th>Teléfono</th>
+                <th>Dirección</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tablaClientes"></tbody>
+    </table>
+
+</div>
+
+<script>
+    let clientes = [];
+    let idAuto = 1;
+
+    const form = document.getElementById("formCliente");
+    const tabla = document.getElementById("tablaClientes");
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let id = document.getElementById("idCliente").value;
+        let nombre = document.getElementById("nombre").value;
+        let documento = document.getElementById("documento").value;
+        let telefono = document.getElementById("telefono").value;
+        let direccion = document.getElementById("direccion").value;
+
+        if (id === "") {
+            clientes.push({
+                id: idAuto++,
+                nombre,
+                documento,
+                telefono,
+                direccion
+            });
+        } else {
+            let cliente = clientes.find(c => c.id == id);
+            cliente.nombre = nombre;
+            cliente.documento = documento;
+            cliente.telefono = telefono;
+            cliente.direccion = direccion;
+        }
+
+        form.reset();
+        document.getElementById("idCliente").value = "";
+        mostrarClientes();
+    });
+
+    function mostrarClientes() {
+        tabla.innerHTML = "";
+        clientes.forEach(c => {
+            tabla.innerHTML += `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.nombre}</td>
+                    <td>${c.documento}</td>
+                    <td>${c.telefono}</td>
+                    <td>${c.direccion}</td>
+                    <td>
+                        <button class="btn edit" onclick="editar(${c.id})">Editar</button>
+                        <button class="btn delete" onclick="eliminar(${c.id})">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function editar(id) {
+        let c = clientes.find(cli => cli.id == id);
+        document.getElementById("idCliente").value = c.id;
+        document.getElementById("nombre").value = c.nombre;
+        document.getElementById("documento").value = c.documento;
+        document.getElementById("telefono").value = c.telefono;
+        document.getElementById("direccion").value = c.direccion;
+    }
+
+    function eliminar(id) {
+        clientes = clientes.filter(c => c.id != id);
+        mostrarClientes();
+    }
+</script>
+
+</body>
+</html>
